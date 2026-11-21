@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Polars — Classement & Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<link href="./style.css" rel="stylesheet"/>
+</head>
+<body>
+
+<header class="hero">
+  <p class="hero-eyebrow">Analyse · Babelio.com · Romans policiers & Polars</p>
+  <h1>CLASSEMENT<br><span>& NOTES</span></h1>
+  <p class="hero-sub">Données collectées par scraping — <span id="hero-count">chargement…</span></p>
+</header>
+
+<div class="filter-bar">
+  <span class="f-label">Année</span>
+  <select class="f-select" id="f-annee"><option value="all">Toutes</option></select>
+  <div class="f-divider"></div>
+  <span class="f-label">Mois</span>
+  <select class="f-select" id="f-mois"><option value="all">Tous</option></select>
+  <div class="f-divider"></div>
+  <span class="f-label">Genre</span>
+  <select class="f-select" id="f-genre"><option value="all">Tous</option></select>
+  <button id="reset-btn">↺ Reset</button>
+  <span id="count-badge">— livres</span>
+</div>
+
+<div class="main">
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Livres sélectionnés</div><div class="kpi-val red" id="k-total">—</div><div class="kpi-sub">dans le corpus</div></div>
+    <div class="kpi"><div class="kpi-label">Note moyenne</div><div class="kpi-val amber" id="k-note">—</div><div class="kpi-sub">sur 5 — Babelio</div></div>
+    <div class="kpi"><div class="kpi-label">Meilleure note</div><div class="kpi-val" id="k-best">—</div><div class="kpi-sub" id="k-best-title">—</div></div>
+    <div class="kpi"><div class="kpi-label">Total votes lecteurs</div><div class="kpi-val" id="k-votes">—</div><div class="kpi-sub">évaluations</div></div>
+  </div>
+
+  <div class="grid-full">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Distribution des notes</span><span class="card-tag">HISTOGRAMME</span></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="c-dist"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Note moy. par genre</span><span class="card-tag">COMPARAISON</span></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="c-genre"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Livres les plus votés</span><span class="card-tag">POPULARITÉ LECTEURS</span></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="c-votes"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="card grid-full">
+    <div class="card-head">
+      <span class="card-title">Classement complet</span>
+      <span class="card-tag" id="tbl-tag">Cliquer colonne pour trier</span>
+    </div>
+    <div class="tbl-scroll" id="tbl-scroll">
+      <div class="empty">Chargement…</div>
+    </div>
+    <div class="tbl-footer" id="tbl-footer" style="display:none">
+      <span class="pag-info" id="pag-info"></span>
+      <div class="pag-controls">
+        <button class="pag-btn" id="btn-prev">← Préc</button>
+        <div class="pag-pages" id="pag-pages"></div>
+        <button class="pag-btn" id="btn-next">Suiv →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <span>Source · Babelio.com · Catégorie Romans policiers & Polars</span>
+  <span>SAE_collect_web · EX2 · polar_checkpoint.csv</span>
+</footer>
+
+<script>
+const C={red:'#e63946',amber:'#f4a261',muted:'#5a5248',dim:'#2e2b27',text:'#e8e0d0',border:'#2a2a2a',surface:'#111111',cat:['#e63946','#f4a261','#4ecdc4','#a8dadc','#c77dff','#52b788','#ff9f1c','#2ec4b6']};
+Chart.defaults.color='#5a5248';
+Chart.defaults.font.family="'JetBrains Mono',monospace";
+
+let RAW=[],DATA=[],charts={};
+let sortCol='note',sortDir=-1,curPage=1;
+const PER_PAGE=25;
+
+const $=id=>document.getElementById(id);
+const fmt=n=>n==null||isNaN(n)?'—':(+n).toLocaleString('fr-FR');
+const fmtK=n=>n>=1000?(n/1000).toFixed(1)+'k':fmt(n);
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const monthNames=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+const pn=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isNaN(n)?null:n;};
+
+async function loadData(){
+  let csv=null;
+  try{const r=await fetch('polar_checkpoint.csv');if(r.ok)csv=await r.text();}catch(e){}
+  if(!csv)csv=demoCSV();
+  const{data}=Papa.parse(csv,{header:true,skipEmptyLines:true});
+  RAW=data.map(r=>{
+    const c={};for(const[k,v]of Object.entries(r))c[k.replace(/^\ufeff/,'')]=v;
+    return{
+      titre:c.titre||'—', auteur:c.auteur||'Inconnu',
+      note:pn(c.note), nb_votes:pn(c.nb_votes), nb_critiques:pn(c.nb_critiques),
+      editeur:c.editeur||null, date_pub:c.date_pub||null,
+      annee:c.annee||null, mois:c.mois||null,
+      nb_pages:pn(c.nb_pages), sous_genre:c.sous_genre||null,
+      nationalite_auteur:c.nationalite_auteur||null, url:c.url||null,
+    };
+  });
+  $('hero-count').textContent=`${RAW.length} livres dans le corpus`;
+  populateFilters();applyFilters();
+}
+
+function demoCSV(){
+  const T=["La Nuit des Ombres","Le Dernier Témoin","Sang Froid","L'Enquêteur","Minuit à Paris","Le Fantôme","Corps et Âme","La Traque","Silence Mortel","Meurtres en Série","The Watcher","Dark Hours","Cold Case","The Hunter","Blackout","Crime Parfait","La Sentence","Le Labyrinthe","Dans la Brume","L'Ultime Vérité","Sang pour Sang","Nuit Blanche","L'Assassin Masqué","Terreur Froide","Le Complot","À Couteaux Tirés","La Disparue","Ombres et Lumières","Le Chasseur","La Vengeance","Dernier Souffle","Le Piège","Au Bord du Gouffre","La Fuite","L'Ombre du Passé","El Asesino","La Sombra","Der Mörder","Il Delitto","La Caccia"];
+  const A=["Franck Thilliez","Fred Vargas","Michel Bussi","Karine Giébel","Tana French","Jo Nesbø","Stieg Larsson","Gillian Flynn","Sebastian Fitzek","Donato Carrisi","Dolores Redondo","Pierre Lemaitre","Harlan Coben","Paula Hawkins","James Patterson","Jérémie Guez","Olivier Norek","Val McDermid","Ian Rankin","Lee Child"];
+  const G=["Thriller","Policier","Noir","Thriller psychologique","Polar nordique","Crime fiction","Roman noir","Suspense","Hard-boiled","Procédural"];
+  const E=["Gallimard","Le Seuil","Albin Michel","Fleuve Noir","Bragelonne","Actes Sud","Pocket","J'ai Lu"];
+  const mP=[8,7,9,8,9,10,8,9,11,10,12,13];const mC=mP.map((s=>v=>s+=v)(0));const mT=mC[11];
+  const rM=()=>{const r=Math.random()*mT;for(let i=0;i<12;i++)if(r<mC[i])return i+1;return 12;};
+  const rN=(mu,sd,lo,hi)=>Math.max(lo,Math.min(hi,mu+sd*(Math.random()+Math.random()-1)*1.4));
+  let rows=["titre,auteur,note,nb_votes,nb_critiques,editeur,date_pub,annee,mois,nb_pages,sous_genre,nationalite_auteur,url"];
+  for(let i=0;i<T.length;i++){
+    const note=Math.round(rN(3.75,.45,1.5,5)*100)/100;
+    const votes=Math.round(Math.exp(rN(4.5,1.1,Math.log(8),Math.log(9000))));
+    const crits=Math.round(votes*rN(.07,.04,.01,.2));
+    const mois=rM();const annee=Math.random()<.15?2023:Math.random()<.85?2024:2025;
+    const j=Math.floor(Math.random()*28)+1;
+    rows.push([`"${T[i]}"`,A[i%A.length],note,votes,crits,E[Math.floor(Math.random()*E.length)],
+      `${String(j).padStart(2,'0')}/${String(mois).padStart(2,'0')}/${annee}`,
+      annee,mois,Math.round(rN(330,75,150,700)),G[Math.floor(Math.random()*G.length)],'France',
+      `https://babelio.com/livres/x/${i}`].join(','));
+  }
+  return rows.join('\n');
+}
+
+function populateFilters(){
+  const uniq=(k,arr)=>[...new Set(arr.map(d=>d[k]).filter(Boolean))].sort();
+  uniq('annee',RAW).forEach(v=>{const o=document.createElement('option');o.value=o.textContent=v;$('f-annee').appendChild(o);});
+  [...new Set(RAW.map(d=>d.mois).filter(Boolean))].map(Number).sort((a,b)=>a-b).forEach(m=>{
+    const o=document.createElement('option');o.value=m;o.textContent=monthNames[m-1];$('f-mois').appendChild(o);});
+  uniq('sous_genre',RAW).forEach(v=>{const o=document.createElement('option');o.value=o.textContent=v;$('f-genre').appendChild(o);});
+}
+
+function applyFilters(){
+  const an=$('f-annee').value,mo=$('f-mois').value,ge=$('f-genre').value;
+  DATA=RAW.filter(d=>{
+    if(an!=='all'&&String(d.annee)!==an)return false;
+    if(mo!=='all'&&String(d.mois)!==String(mo))return false;
+    if(ge!=='all'&&d.sous_genre!==ge)return false;
+    return true;
+  });
+  $('count-badge').textContent=`${DATA.length} livre${DATA.length>1?'s':''}`;
+  curPage=1;updateAll();
+}
+
+function updateAll(){updateKPIs();updateDistrib();updateGenre();updateVotes();updateTable();}
+
+function updateKPIs(){
+  $('k-total').textContent=DATA.length;
+  const notes=DATA.map(d=>d.note).filter(v=>v!=null);
+  $('k-note').textContent=notes.length?avg(notes).toFixed(2):'—';
+  const sorted=[...DATA].filter(d=>d.note!=null).sort((a,b)=>b.note-a.note);
+  if(sorted.length){
+    $('k-best').textContent=sorted[0].note.toFixed(2);
+    $('k-best-title').textContent=sorted[0].titre.slice(0,30)+(sorted[0].titre.length>30?'…':'');
+  }else{$('k-best').textContent='—';$('k-best-title').textContent='—';}
+  const votes=DATA.map(d=>d.nb_votes).filter(v=>v!=null);
+  $('k-votes').textContent=fmtK(votes.reduce((a,b)=>a+b,0));
+}
+
+function mk(key,id,cfg){if(charts[key])charts[key].destroy();charts[key]=new Chart($(id).getContext('2d'),cfg);}
+
+function updateDistrib(){
+  const bins=Array(9).fill(0);const edges=[1,1.5,2,2.5,3,3.5,4,4.5,5];
+  DATA.forEach(d=>{
+    if(d.note==null)return;
+    for(let i=0;i<edges.length-1;i++){if(d.note>=edges[i]&&d.note<edges[i+1]){bins[i]++;break;}}
+    if(d.note===5)bins[8]++;
+  });
+  const labels=['1–1.5','1.5–2','2–2.5','2.5–3','3–3.5','3.5–4','4–4.5','4.5–5','= 5'];
+  const maxB=Math.max(...bins);
+  mk('dist','c-dist',{type:'bar',data:{labels,datasets:[{data:bins,backgroundColor:bins.map(v=>v===maxB?C.red:'#2e2b27'),borderColor:'transparent',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.y} livre${c.parsed.y>1?'s':''}`}}},scales:{x:{grid:{color:'#1f1f1f'},ticks:{font:{size:9}}},y:{grid:{color:'#1f1f1f'},ticks:{font:{size:10}}}}}});
+}
+
+function updateGenre(){
+  const sums={},cnts={};
+  DATA.forEach(d=>{if(d.sous_genre&&d.note!=null){sums[d.sous_genre]=(sums[d.sous_genre]||0)+d.note;cnts[d.sous_genre]=(cnts[d.sous_genre]||0)+1;}});
+  const sorted=Object.entries(sums).map(([k,v])=>[k,v/cnts[k]]).sort((a,b)=>b[1]-a[1]);
+  mk('genre','c-genre',{type:'bar',data:{labels:sorted.map(x=>x[0]),datasets:[{data:sorted.map(x=>+x[1].toFixed(2)),backgroundColor:C.cat.slice(0,sorted.length),borderRadius:3,borderColor:'transparent'}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{min:0,max:5,grid:{color:'#1f1f1f'},ticks:{font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+}
+
+function updateVotes(){
+  const sorted=[...DATA].filter(d=>d.nb_votes!=null).sort((a,b)=>b.nb_votes-a.nb_votes).slice(0,8);
+  mk('votes','c-votes',{type:'bar',data:{labels:sorted.map(d=>d.titre.length>18?d.titre.slice(0,16)+'…':d.titre),datasets:[{data:sorted.map(d=>d.nb_votes),backgroundColor:C.amber,borderRadius:3,borderColor:'transparent'}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${fmt(c.parsed.x)} votes`}}},scales:{x:{grid:{color:'#1f1f1f'},ticks:{font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+}
+
+/* ── TABLEAU — colonnes : #, Titre, Auteur, Note, Votes, Critiques, Genre ── */
+const COLS=[
+  {k:'rank',        l:'#',         s:false},
+  {k:'titre',       l:'Titre',     s:true},
+  {k:'auteur',      l:'Auteur',    s:true},
+  {k:'note',        l:'Note',      s:true},
+  {k:'nb_votes',    l:'Votes',     s:true},
+  {k:'nb_critiques',l:'Critiques', s:true},
+  {k:'sous_genre',  l:'Genre',     s:true},
+  {k:'date_pub',    l:'Date',      s:true},
+];
+
+function starBar(note){
+  if(note==null)return'—';
+  const pct=(note/5*100).toFixed(1);
+  return`<div class="star-bar"><div class="star-fill" style="width:${pct}px;max-width:60px"></div><div class="star-empty" style="width:${(100-pct)*0.6}px;max-width:30px"></div><span class="star-val">${note.toFixed(2)}</span></div>`;
+}
+
+function renderPagination(total){
+  const pages=Math.ceil(total/PER_PAGE);
+  const el=$('pag-pages');el.innerHTML='';
+  if(pages<=1)return;
+  const show=new Set([1,pages,curPage,curPage-1,curPage+1].filter(p=>p>=1&&p<=pages));
+  const list=[...show].sort((a,b)=>a-b);
+  let prev=0;
+  list.forEach(p=>{
+    if(prev&&p-prev>1){const s=document.createElement('span');s.className='pag-ellipsis';s.textContent='…';el.appendChild(s);}
+    const btn=document.createElement('button');
+    btn.textContent=p;
+    if(p===curPage)btn.classList.add('active');
+    btn.addEventListener('click',()=>{curPage=p;updateTable();$('tbl-scroll').scrollTop=0;});
+    el.appendChild(btn);prev=p;
+  });
+}
+
+/* Convertit "DD/MM/YYYY" en timestamp numérique pour tri chronologique */
+function dateToNum(d){
+  if(!d)return 0;
+  const m=String(d).match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(m)return parseInt(m[3])*10000+parseInt(m[2])*100+parseInt(m[1]);
+  const y=String(d).match(/(\d{4})/);
+  return y?parseInt(y[1])*10000:0;
+}
+
+function updateTable(){
+  const sorted=[...DATA].filter(d=>d.note!=null).sort((a,b)=>{
+    if(sortCol==='date_pub') return(dateToNum(a.date_pub)-dateToNum(b.date_pub))*sortDir;
+    const av=a[sortCol]??'',bv=b[sortCol]??'';
+    return typeof av==='string'?av.localeCompare(bv)*sortDir:(av-bv)*sortDir;
+  });
+  const total=sorted.length;
+  $('tbl-tag').textContent=`${total} livres · cliquer colonne pour trier`;
+  if(!total){
+    $('tbl-scroll').innerHTML='<div class="empty">Aucun résultat.</div>';
+    $('tbl-footer').style.display='none';return;
+  }
+  const totalPages=Math.ceil(total/PER_PAGE);
+  if(curPage>totalPages)curPage=totalPages;
+  const start=(curPage-1)*PER_PAGE;
+  const rows=sorted.slice(start,start+PER_PAGE);
+
+  let html='<table><thead><tr>';
+  COLS.forEach(c=>{
+    const cls=c.k===sortCol?(sortDir===-1?'s-desc':'s-asc'):'';
+    html+=`<th class="${cls}" data-col="${c.k}" ${c.s?'':'style="cursor:default"'}>${c.l}</th>`;
+  });
+  html+='</tr></thead><tbody>';
+  rows.forEach((d,i)=>{
+    const rk=start+i+1;
+    html+=`<tr>
+      <td class="rk ${rk<=3?'top':''}">${rk}</td>
+      <td>${d.url?`<a class="t-title" href="${d.url}" target="_blank">${d.titre}</a>`:`<span class="t-title">${d.titre}</span>`}</td>
+      <td class="t-author">${d.auteur}</td>
+      <td>${starBar(d.note)}</td>
+      <td><span class="votes-pill">${fmtK(d.nb_votes)}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">${fmt(d.nb_critiques)}</td>
+      <td style="font-size:12px;color:var(--muted)">${d.sous_genre||'—'}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">${d.date_pub||'—'}</td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  $('tbl-scroll').innerHTML=html;
+
+  $('tbl-scroll').querySelectorAll('th[data-col]').forEach(th=>{
+    th.addEventListener('click',()=>{
+      const col=th.dataset.col;
+      if(!COLS.find(c=>c.k===col)?.s)return;
+      sortCol===col?sortDir*=-1:(sortCol=col,sortDir=-1);
+      curPage=1;updateTable();
+    });
+  });
+
+  $('tbl-footer').style.display='flex';
+  const end=Math.min(start+PER_PAGE,total);
+  $('pag-info').innerHTML=`<strong>${start+1}–${end}</strong> sur <strong>${total}</strong> livres`;
+  $('btn-prev').disabled=curPage===1;
+  $('btn-next').disabled=curPage===totalPages;
+  renderPagination(total);
+}
+
+['f-annee','f-mois','f-genre'].forEach(id=>$(id).addEventListener('change',applyFilters));
+$('reset-btn').addEventListener('click',()=>{['f-annee','f-mois','f-genre'].forEach(id=>$(id).value='all');applyFilters();});
+$('btn-prev').addEventListener('click',()=>{if(curPage>1){curPage--;updateTable();$('tbl-scroll').scrollTop=0;}});
+$('btn-next').addEventListener('click',()=>{curPage++;updateTable();$('tbl-scroll').scrollTop=0;});
+
+loadData();
+</script>
+</body>
+</html>

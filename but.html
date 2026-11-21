@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio de compétences BUT — Elie Laval</title>
+  <meta name="description" content="Portfolio de compétences d'Elie Laval, BUT Science des données (parcours VCOD), IUT d'Aurillac : traces et réflexions par année.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-but">
+  <header class="nav">
+    <a href="index.html" class="nav__logo">EL<span>.</span></a>
+    <nav class="nav__links nav__links--static">
+      <a href="index.html">← Accueil</a>
+    </nav>
+  </header>
+
+  <main class="container but">
+    <header class="but__head">
+      <p class="mono but__kicker">// BUT Science des données — IUT d'Aurillac</p>
+      <h1>Portfolio de compétences</h1>
+      <p class="but__intro">
+        Pour chaque année de BUT, les compétences travaillées et les traces qui les illustrent :
+        ce que j'ai réalisé, la compétence visée, ce que j'en ai appris et ce que j'améliorerais.
+      </p>
+      <div class="but__tabs" id="but-tabs" role="tablist" aria-label="Année de BUT"></div>
+    </header>
+
+    <div id="but-year"></div>
+  </main>
+
+  <footer class="footer">
+    <p class="mono">© <span id="year"></span> Elie Laval</p>
+  </footer>
+
+  <script src="js/but-data.js"></script>
+  <script src="js/but.js"></script>
+</body>
+</html>
