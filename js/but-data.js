@@ -24,7 +24,7 @@ const BUT = [
     statut: "en cours",
     presentation: [
       "Troisième et dernière année du BUT Science des données, parcours VCOD (Visualisation et conception d'outils décisionnels). Cette année est centrée sur la conception complète d'outils décisionnels, les données complexes (NoSQL, data mining) et la préparation à l'insertion professionnelle.",
-      "TODO : objectif de l'année / stage recherché (13 semaines à partir d'avril 2027, développement web, bases de données et analyse de données)."
+      "Cette année se termine par un stage de 13 semaines à partir d'avril 2027, que je recherche dans le développement web, la gestion de bases de données ou l'analyse de données."
     ],
     competences: [
       {
@@ -46,8 +46,8 @@ const BUT = [
               { nom: "LAVAL_TP4_TP2D.odt (Neo4j)", url: "" }
             ],
             methode: "Pendant les TP de NoSQL, j'ai travaillé sur deux types de bases non relationnelles : MongoDB, une base orientée documents (requêtes sur un jeu de données de restaurants au format JSON), puis Neo4j, une base orientée graphe, interrogée avec le langage Cypher. J'ai comparé ces modèles avec les bases relationnelles utilisées les années précédentes.",
-            appris: "TODO",
-            amelioration: "TODO"
+            appris: "J'ai compris que toutes les données ne rentrent pas bien dans des tables : un document JSON ou un réseau de relations se stocke et s'interroge plus naturellement avec une base adaptée. J'ai appris à utiliser le shell mongosh (requêtes find, opérateurs de filtrage, pipelines d'agrégation) et le langage Cypher pour parcourir un graphe.",
+            amelioration: "Au début, je réfléchissais encore « en SQL », ce qui rendait certaines requêtes plus compliquées que nécessaire. Si c'était à refaire, je commencerais par dessiner la structure des documents ou du graphe avant d'écrire les requêtes."
           },
           {
             titre: "Dashboard GameScope (API SteamSpy)",
@@ -57,8 +57,8 @@ const BUT = [
               { nom: "dashboard1 (index.html, app.js, proxy.py)", url: "" }
             ],
             methode: "J'ai développé un tableau de bord web sur les jeux Steam en récupérant les données de l'API SteamSpy. Comme l'API n'autorise pas l'accès direct depuis une page web, j'ai ajouté un petit serveur Flask en Python qui sert d'intermédiaire : il gère l'accès (CORS), garde les réponses en cache 24 h et limite le nombre de requêtes pour respecter les règles de l'API. Une seconde version du dashboard se concentre sur les prix et les promotions.",
-            appris: "TODO",
-            amelioration: "TODO"
+            appris: "J'ai appris qu'une API ne s'utilise pas toujours directement depuis une page web : il faut tenir compte de ses règles (CORS, limite de requêtes, fréquence de mise à jour). Mettre un serveur intermédiaire avec un cache m'a montré comment choisir une solution technique adaptée pour collecter puis diffuser des données.",
+            amelioration: "Le dashboard dépend du serveur Python lancé en local. Si c'était à refaire, je chercherais une solution d'hébergement pour qu'il soit consultable sans rien installer, et je documenterais mieux le lancement du projet."
           }
         ]
       },
@@ -82,8 +82,8 @@ const BUT = [
               { nom: "Rapport SAE 5-03 – Club de basket.pdf", url: "" }
             ],
             methode: "Dans cette SAE, j'ai d'abord nettoyé une base INSEE de plus de 9 000 enfants et modélisé leurs courbes de croissance. Ensuite, pour un club de basket, j'ai construit un modèle de classification supervisée : il apprend sur la base INSEE le lien entre la croissance jusqu'à 10 ans et le gabarit à 18 ans, puis il est appliqué aux 112 enfants du club pour savoir lesquels atteindront le gabarit d'un joueur professionnel. Le modèle a été validé sur des échantillons d'apprentissage et de test.",
-            appris: "TODO",
-            amelioration: "TODO"
+            appris: "J'ai compris le principe de l'apprentissage supervisé : entraîner un modèle sur des données où l'on connaît la réponse (la base INSEE), le valider sur un échantillon de test, puis l'appliquer à de nouvelles données (les enfants du club). J'ai aussi vu l'importance du nettoyage des données avant toute modélisation.",
+            amelioration: "Le gabarit recherché est rare, surtout chez les filles, ce qui rend les classes déséquilibrées. Si c'était à refaire, je testerais des méthodes qui tiennent mieux compte de ce déséquilibre et je présenterais plus clairement l'incertitude des prédictions au club."
           },
           {
             titre: "TP de data mining",
@@ -92,9 +92,9 @@ const BUT = [
             fichiers: [
               { nom: "TP_data_mining_EX1-3.R", url: "" }
             ],
-            methode: "TODO : décrire les TP (satisfaction des passagers d'avion, impayés de carte de crédit…) et les méthodes comparées (k plus proches voisins, analyse discriminante, classifieur bayésien…).",
-            appris: "TODO",
-            amelioration: "TODO"
+            methode: "Pendant les TP de data mining en R, j'ai suivi une procédure complète sur plusieurs jeux de données (traitement d'un patient, satisfaction de passagers d'avion, impayés de carte de crédit) : prétraitement (standardisation ou ACP), séparation entre échantillon d'apprentissage et de test, comparaison de plusieurs méthodes par validation croisée (k plus proches voisins, analyse discriminante linéaire et quadratique, classifieur bayésien naïf, arbre de décision, régression logistique), puis évaluation de la méthode retenue.",
+            appris: "J'ai appris qu'il n'existe pas de méthode meilleure dans tous les cas : il faut les comparer sur les mêmes données avec un critère commun pour choisir la plus adaptée. J'ai aussi compris pourquoi l'échantillon de test ne doit servir qu'à la fin.",
+            amelioration: "Certaines méthodes ont des hypothèses (normalité, variables indépendantes…) que je n'ai pas toujours vérifiées en détail. Si c'était à refaire, je prendrais plus de temps sur ce diagnostic avant de comparer les modèles."
           }
         ]
       },
@@ -119,8 +119,8 @@ const BUT = [
               { nom: "Diagnostic RSE Biose Industrie.pdf", url: "" }
             ],
             methode: "En groupe, nous avons réalisé le diagnostic RSE (responsabilité sociétale des entreprises) de l'entreprise Biose Industrie, implantée à Aurillac. Nous nous sommes appuyés sur son rapport RSE et sa charte pour analyser ses engagements sociaux, environnementaux et économiques.",
-            appris: "TODO",
-            amelioration: "TODO"
+            appris: "J'ai appris à analyser une entreprise sous plusieurs angles à la fois (environnement, économie, social) et à identifier ses impacts positifs et négatifs pour chaque partie prenante. Cela m'a montré qu'une problématique d'entreprise ne se limite jamais à un seul aspect.",
+            amelioration: "Notre diagnostic s'appuie surtout sur les documents publiés par l'entreprise. Si c'était à refaire, je croiserais davantage ces informations avec des sources extérieures pour garder un regard plus critique."
           },
           {
             titre: "Affiche de stage en anglais",
@@ -129,16 +129,16 @@ const BUT = [
             fichiers: [
               { nom: "Affiche_stage.pptx", url: "" }
             ],
-            methode: "TODO : décrire l'affiche (présentation du stage de 2e année en anglais, public visé).",
-            appris: "TODO",
-            amelioration: "TODO"
+            methode: "J'ai réalisé une affiche en anglais intitulée « Automating the hospital pharmacy's activity report », pour présenter mon stage de 2e année au service informatique du centre hospitalier d'Aurillac. Elle présente le contexte, la problématique (automatiser le rapport d'activité de la pharmacie avec Qlik Sense à partir de quatre bases Oracle), ma démarche en cinq étapes et les résultats, et je l'ai présentée à l'oral en anglais.",
+            appris: "J'ai appris à expliquer un sujet technique et très lié au contexte français (la PUI, les bases de l'hôpital) à un public qui ne le connaît pas, dans une autre langue. Il fallait simplifier sans perdre l'essentiel.",
+            amelioration: "Certains termes techniques restaient difficiles à traduire simplement. Si c'était à refaire, je ferais relire l'affiche par quelqu'un qui ne connaît pas le sujet et je m'entraînerais davantage à l'oral."
           },
           {
             titre: "Pitch « Mon stage en 180 secondes »",
             contexte: "SAE Valorisation des acquis — à venir (mi-février)",
             ac: "AC33.03 — Identifier les clés d'une bonne communication",
             fichiers: [],
-            methode: "TODO : pitch de 3 minutes devant les 1re et 2e années pour vulgariser la mission la plus technique de mon stage : la migration des données de la pharmacie du centre hospitalier avant l'arrivée d'un nouveau logiciel.",
+            methode: "TODO : pitch de 3 minutes (mi-février) devant les 1re et 2e années pour vulgariser la mission la plus technique de mon stage : la migration des données de la pharmacie du centre hospitalier avant l'arrivée d'un nouveau logiciel. À compléter après la présentation.",
             appris: "TODO",
             amelioration: "TODO"
           }
@@ -163,8 +163,8 @@ const BUT = [
               { nom: "cahier_des_charges.pdf", url: "" }
             ],
             methode: "Dans cette SAE, j'ai rédigé le cahier des charges d'un outil décisionnel. J'ai analysé la base existante (modèle conceptuel de données), conçu un entrepôt de données en étoile, puis écrit les scripts SQL sous PostgreSQL pour créer l'entrepôt et l'alimenter à partir de vues sur la base source. Le document présente aussi le planning du projet.",
-            appris: "TODO",
-            amelioration: "TODO"
+            appris: "J'ai appris à justifier chaque choix technique (modèle en étoile, alimentation par des vues SQL, outils retenus) au lieu de simplement le décrire, et à organiser un projet décisionnel de l'analyse de l'existant jusqu'au planning.",
+            amelioration: "Le cahier des charges est long et certaines parties sont très techniques. Si c'était à refaire, je ferais un résumé plus court pour un lecteur non technique et je ferais valider les besoins plus tôt."
           },
           {
             titre: "Modélisation UML",
@@ -174,8 +174,8 @@ const BUT = [
               { nom: "Diagrammes draw.io (activité, séquence, déploiement, classes)", url: "" }
             ],
             methode: "En développement logiciel, j'ai modélisé plusieurs systèmes (distributeur de billets, bibliothèque, démineur…) avec les diagrammes UML : cas d'utilisation, activité, séquence, composants, déploiement et classes, réalisés sur draw.io.",
-            appris: "TODO",
-            amelioration: "TODO"
+            appris: "J'ai compris l'intérêt de modéliser un système avant de le programmer : chaque diagramme répond à une question différente (qui fait quoi, dans quel ordre, avec quels composants), ce qui évite des erreurs de conception plus tard.",
+            amelioration: "J'ai parfois confondu certains éléments de notation, comme les types de relations entre classes. Si c'était à refaire, je relirais plus souvent les règles de notation et je comparerais mes diagrammes avec ceux d'autres étudiants."
           },
           {
             titre: "Ce portfolio, versionné sur GitHub",
@@ -185,8 +185,8 @@ const BUT = [
               { nom: "Dépôt GitHub du site", url: "https://github.com/team-Laval15/team-Laval15.github.io" }
             ],
             methode: "Plutôt que la plateforme de l'IUT, j'ai réalisé mon portfolio sous forme de site web en HTML, CSS et JavaScript, hébergé avec GitHub Pages. Le contenu est séparé de la mise en page (fichiers de données en JavaScript), et chaque modification est enregistrée dans l'historique du dépôt Git.",
-            appris: "TODO",
-            amelioration: "TODO"
+            appris: "J'ai appris à utiliser Git et GitHub sur un vrai projet : chaque modification est enregistrée avec un message, on peut revenir en arrière et le site se met à jour automatiquement avec GitHub Pages. J'ai aussi vu l'intérêt de séparer le contenu de la mise en page pour faire évoluer le site facilement.",
+            amelioration: "Au début, j'envoyais les fichiers à la main sur GitHub. Si c'était à refaire, j'utiliserais Git dès le départ, avec des commits plus réguliers et mieux décrits."
           }
         ]
       }
