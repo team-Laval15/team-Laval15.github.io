@@ -81,16 +81,16 @@ const BUT = [
         traces: [
           {
             titre: "SAE 5-03 : croissance des enfants et club de basket",
-            contexte: "SAE — Data mining (R)",
+            contexte: "SAE en groupe de 4 — Data mining (R)",
             ac: "AC32.04 — Comprendre les mécanismes de base de l'intelligence artificielle",
             fichiers: [
               {
-                nom: "Rapport : croissance des enfants",
-                url: "assets/traces/but3/SAE503_rapport_croissance_enfants.pdf"
+                nom: "Rapport final (parties 1 et 2)",
+                url: "assets/traces/but3/SAE503_rapport.pdf"
               },
               {
-                nom: "Rapport : club de basket",
-                url: "assets/traces/but3/SAE503_rapport_club_basket.pdf"
+                nom: "Scripts R rendus",
+                url: "assets/traces/but3/SAE503_scripts_R.zip"
               }
             ],
             methode: "Dans cette SAE, j'ai d'abord nettoyé une base INSEE de plus de 9 000 enfants et modélisé leurs courbes de croissance. Ensuite, pour un club de basket, j'ai construit un modèle de classification supervisée : il apprend sur la base INSEE le lien entre la croissance jusqu'à 10 ans et le gabarit à 18 ans, puis il est appliqué aux 112 enfants du club pour savoir lesquels atteindront le gabarit d'un joueur professionnel. Le modèle a été validé sur des échantillons d'apprentissage et de test.",
