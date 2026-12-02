@@ -19,11 +19,11 @@ const PORTFOLIO = {
   /* ---------- À propos ---------- */
   apropos: {
     paragraphes: [
-      "Après un bac STI2D, choisi pour me rapprocher de l'informatique, je suis entré en BUT Science des données à l'IUT d'Aurillac. En 2e année, j'ai pris le parcours VCOD (visualisation et conception d'outils décisionnels) pour faire davantage de programmation.",
-      "Ce qui me plaît, c'est construire des outils qui servent vraiment : un site, une API, une requête SQL qui remplace un travail fait à la main. Pendant mon stage au centre hospitalier d'Aurillac, j'ai automatisé le rapport d'activité de la pharmacie à partir de quatre bases Oracle. C'est ce genre de mission que je cherche pour mon stage de fin d'études."
+      "Après un bac STI2D, choisi pour me rapprocher de l'informatique, je suis entré en BUT Science des données à l'IUT d'Aurillac. En 2e année, j'ai pris le parcours VCOD (visualisation et conception d'outils décisionnels) pour faire davantage de programmation. Je suis aussi l'option cybersécurité, propre à l'IUT d'Aurillac.",
+      "Ce qui me plaît, c'est construire des outils qui servent vraiment : un site, une API, une requête SQL qui remplace un travail fait à la main. Pendant mon stage au centre hospitalier d'Aurillac, j'ai automatisé le rapport d'activité de la pharmacie à partir de quatre bases Oracle."
     ],
     faits: [
-      { label: "Formation", valeur: "BUT Science des données, 3e année, parcours VCOD — IUT d'Aurillac" },
+      { label: "Formation", valeur: "BUT Science des données, 3e année, parcours VCOD, option cybersécurité — IUT d'Aurillac" },
       { label: "Recherche", valeur: "Stage de 13 semaines à partir d'avril 2027" },
       { label: "Domaines", valeur: "Développement web, bases de données" },
       { label: "Localisation", valeur: "Aurillac, Cantal" }
@@ -108,7 +108,7 @@ const PORTFOLIO = {
   parcours: [
     { periode: "Juillet — août 2026", titre: "CDD, service informatique", lieu: "Centre hospitalier Henri Mondor, Aurillac", texte: "Deux mois sur les applications Qlik Sense et les projets de données liés au système d'information de l'hôpital." },
     { periode: "2026 · 9 semaines", titre: "Stage de 2e année, service informatique", lieu: "Centre hospitalier Henri Mondor, Aurillac", texte: "Automatisation du rapport d'activité de la pharmacie (SQL Oracle, Qlik Sense) et préparation de la migration de ses données vers un nouveau logiciel." },
-    { periode: "2024 — 2027", titre: "BUT Science des données, parcours VCOD", lieu: "IUT d'Aurillac", texte: "Programmation, bases de données, développement web, statistiques et conception d'outils décisionnels." },
+    { periode: "2024 — 2027", titre: "BUT Science des données, parcours VCOD, option cybersécurité", lieu: "IUT d'Aurillac", texte: "Programmation, bases de données, développement web, statistiques, conception d'outils décisionnels et cybersécurité." },
     { periode: "2024", titre: "Bac STI2D, option SIN, mention très bien", lieu: "", texte: "Sciences et technologies de l'industrie et du développement durable, option systèmes d'information et numérique, choisie pour me rapprocher de l'informatique." }
   ],
 
