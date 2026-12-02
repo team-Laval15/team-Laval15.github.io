@@ -13,23 +13,36 @@
 <body class="page-but">
   <header class="nav">
     <a href="index.html" class="nav__logo">EL<span>.</span></a>
-    <nav class="nav__links nav__links--static">
-      <a href="index.html">← Accueil</a>
+    <nav class="nav__links nav__links--static" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="index.html#projets" class="hide-mobile">Projets</a>
+      <a href="index.html#contact" class="nav__cta">Contact</a>
     </nav>
   </header>
 
   <main class="container but">
     <header class="but__head">
-      <p class="mono but__kicker">// BUT Science des données — IUT d'Aurillac</p>
       <h1>Portfolio de compétences</h1>
       <p class="but__intro">
-        Pour chaque année de BUT, les compétences travaillées et les traces qui les illustrent :
-        ce que j'ai réalisé, la compétence visée, ce que j'en ai appris et ce que j'améliorerais.
+        BUT Science des données à l'IUT d'Aurillac. Pour chaque année, les compétences travaillées et
+        les traces qui les illustrent&nbsp;: ce que j'ai réalisé, l'apprentissage visé, ce que j'en ai appris
+        et ce que j'améliorerais.
       </p>
+      <details class="but__glossaire">
+        <summary>Les sigles utilisés sur cette page</summary>
+        <dl>
+          <dt>BUT SD</dt><dd>Bachelor universitaire de technologie Science des données, en 3 ans.</dd>
+          <dt>VCOD</dt><dd>Parcours « Visualisation et conception d'outils décisionnels », choisi à partir de la 2e année.</dd>
+          <dt>C1 à C4</dt><dd>Les compétences du référentiel national, chacune évaluée à un niveau qui progresse d'une année à l'autre.</dd>
+          <dt>AC</dt><dd>Apprentissage critique : un attendu précis d'une compétence à un niveau donné (AC21.04 = compétence 1, niveau 2, 4e attendu).</dd>
+          <dt>SAE</dt><dd>Situation d'apprentissage et d'évaluation : un projet en conditions réelles, souvent en groupe.</dd>
+          <dt>PTUT, PPP</dt><dd>Projet tutoré ; projet personnel et professionnel.</dd>
+        </dl>
+      </details>
       <div class="but__tabs" id="but-tabs" role="tablist" aria-label="Année de BUT"></div>
     </header>
 
-    <div id="but-year"></div>
+    <div id="but-year" role="tabpanel" tabindex="-1"></div>
   </main>
 
   <footer class="footer">
