@@ -109,7 +109,7 @@ const PORTFOLIO = {
     { periode: "Juillet — août 2026", titre: "CDD, service informatique", lieu: "Centre hospitalier Henri Mondor, Aurillac", texte: "Deux mois sur les applications Qlik Sense et les projets de données liés au système d'information de l'hôpital." },
     { periode: "2026 · 9 semaines", titre: "Stage de 2e année, service informatique", lieu: "Centre hospitalier Henri Mondor, Aurillac", texte: "Automatisation du rapport d'activité de la pharmacie (SQL Oracle, Qlik Sense) et préparation de la migration de ses données vers un nouveau logiciel." },
     { periode: "2024 — 2027", titre: "BUT Science des données, parcours VCOD", lieu: "IUT d'Aurillac", texte: "Programmation, bases de données, développement web, statistiques et conception d'outils décisionnels." },
-    { periode: "2024", titre: "Bac STI2D", lieu: "", texte: "Sciences et technologies de l'industrie et du développement durable, choisi pour me rapprocher de l'informatique." }
+    { periode: "2024", titre: "Bac STI2D, option SIN, mention très bien", lieu: "", texte: "Sciences et technologies de l'industrie et du développement durable, option systèmes d'information et numérique, choisie pour me rapprocher de l'informatique." }
   ],
 
   /* ---------- Passions ----------
@@ -128,10 +128,9 @@ const PORTFOLIO = {
   */
   contact: {
     texte: "Je cherche un stage de 13 semaines à partir d'avril 2027, en développement web ou en bases de données. Une question, une offre ? Écrivez-moi.",
-    email: "", // ex. "prenom.nom@exemple.fr" : affiché en clair et en bouton principal
+    email: "elie.laval15@gmail.com", // affiché en clair et en bouton principal
     liens: [
-      { label: "GitHub",   url: "https://github.com/team-Laval15" },
-      { label: "LinkedIn", url: "" }
+      { label: "GitHub",   url: "https://github.com/team-Laval15" }
     ]
   }
 };
