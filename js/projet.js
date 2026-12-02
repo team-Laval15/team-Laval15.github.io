@@ -1,6 +1,7 @@
 /* Page de détail d'un projet : projet.html?id=<id du projet dans data.js> */
 (function () {
-  const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) =>
+  const typo = (s = "") => String(s).replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+  const esc = (s = "") => typo(s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const id = new URLSearchParams(location.search).get("id");

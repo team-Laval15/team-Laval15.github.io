@@ -75,6 +75,20 @@ const PORTFOLIO = {
       ]
     },
     {
+      id: "aincrad",
+      titre: "Aincrad's Hidden Floors, un challenge de cybersécurité",
+      contexte: "SAE PHR (option cybersécurité) — en groupe",
+      resume: "Un CTF inspiré de Sword Art Online : un donjon dont on franchit les étages en résolvant des épreuves d'API, de cryptographie et de SQL, le tout servi par notre propre serveur web Python.",
+      tags: ["Python", "SQLite", "JavaScript", "Cybersécurité"],
+      image: "",
+      liens: {},
+      details: [
+        { titre: "Contexte", texte: "Pour la SAE PHR (Pentest, Hacking et Renforcement) de l'option cybersécurité, chaque groupe conçoit un challenge que les autres groupes doivent résoudre pendant la journée Challenge de l'IUT." },
+        { titre: "Ce que nous avons fait", texte: "Un serveur web en Python garde tout côté serveur (réponses, données, base SQLite) : les joueurs n'ont besoin que d'un navigateur, et le serveur peut tourner en réseau local pour toute la salle. Chaque étage est un module Python séparé ; l'interface est en HTML, CSS et JavaScript. Les étages mobilisent tour à tour API et cyber, Python et cryptographie, puis SQL, avec une difficulté croissante." },
+        { titre: "Et de l'autre côté", texte: "Nous avons aussi résolu le challenge d'un autre groupe, « La Guerre des bots » : repérer avec pandas les comptes automatisés parmi 60 comptes et 4 592 publications, puis retrouver un code caché encodé en base64 dans leurs bios." }
+      ]
+    },
+    {
       id: "site-cartes",
       titre: "Site de cartes à collectionner",
       contexte: "Projet tutoré — groupe de 5",
@@ -101,6 +115,33 @@ const PORTFOLIO = {
         { titre: "Ce que j'ai fait", texte: "D'abord un Pokédex en JavaScript qui interroge la PokéAPI (Fetch, manipulation du DOM). Ensuite « La guerre des chats » : une API REST écrite avec FastAPI, une base SQLite et une authentification par jeton JWT, reliée à une interface web." },
         { titre: "Ce que j'en retiens", texte: "Comment le front-end et le back-end échangent des données, et l'intérêt de tester les échanges régulièrement pour repérer les erreurs tôt." }
       ]
+    },
+    {
+      id: "game-jam",
+      titre: "Cocoric'horreur, un jeu de plateforme en game jam",
+      contexte: "Game jam — en équipe",
+      resume: "Un jeu de plateforme 2D entre poules et horreur, créé en temps limité avec le moteur Godot : trois niveaux, des poules tueuses qui poursuivent le joueur, des clés et des portes.",
+      tags: ["Godot", "GDScript"],
+      image: "",
+      liens: {},
+      details: [
+        { titre: "Contexte", texte: "J'ai participé à une game jam d'une quinzaine de personnes : créer un jeu complet en équipe, en temps limité." },
+        { titre: "Ce que nous avons fait", texte: "Après un premier point pour fixer l'idée et se répartir le travail, nous avons construit le jeu sous Godot : menu, trois niveaux, personnage, plusieurs types d'ennemis, objets à casser, clés et portes, sons d'ambiance." }
+      ]
+    },
+    {
+      id: "site-animes",
+      titre: "Site sur la popularité des animes",
+      contexte: "Projet tutoré de 1re année — groupe de 4",
+      resume: "Mon premier projet web : un site pour recueillir les préférences des visiteurs sur différents animes, puis analyser les résultats avec des outils statistiques.",
+      tags: ["HTML", "CSS", "Statistiques"],
+      image: "",
+      liens: {},
+      details: [
+        { titre: "Contexte", texte: "Projet tutoré de fin de 1re année, réalisé en groupe de 4." },
+        { titre: "Ce que nous avons fait", texte: "Nous avons choisi les technologies adaptées puis créé un site en HTML et CSS pour tester la popularité de différents animes. Les réponses ont ensuite été analysées avec des outils statistiques." },
+        { titre: "Ce que j'en retiens", texte: "La découverte du HTML et de la création de pages web, et l'intérêt de se former un peu en amont avant de se lancer dans un projet." }
+      ]
     }
   ],
 
@@ -116,11 +157,12 @@ const PORTFOLIO = {
      icone : nom d'une icône définie dans main.js (ICONES)
   */
   passions: [
-    { icone: "etoile",   titre: "Ciel de nuit",     texte: "Perséides depuis le col de Néronne, éclipses : le Cantal a de très bons ciels, d'où le fond de ce site." },
-    { icone: "montagne", titre: "Montagne",         texte: "Sorties dans les monts du Cantal, et de plus en plus avec l'appareil photo." },
-    { icone: "manette",  titre: "Jeux vidéo",       texte: "Joueur depuis toujours ; j'ai co-organisé une game jam d'une quinzaine de participants et monté son serveur Discord." },
-    { icone: "anime",    titre: "Anime",            texte: "My Hero Academia en tête. Ça m'a même donné l'idée d'un petit jeu de combat au tour par tour en Python." },
-    { icone: "voiture",  titre: "Sport automobile", texte: "Je suis les courses et je m'intéresse de près aux voitures sportives." }
+    { icone: "etoile",  titre: "Ciel de nuit",      texte: "Perséides depuis le col de Néronne, éclipses : le Cantal a de très bons ciels, d'où le fond de ce site." },
+    { icone: "photo",   titre: "Photo",             texte: "Je me mets à la photo : paysages du Cantal, ciel de nuit et voitures." },
+    { icone: "manette", titre: "Jeux vidéo",        texte: "Je joue beaucoup, et j'ai participé à une game jam où nous avons créé un jeu de plateforme sous Godot." },
+    { icone: "anime",   titre: "Anime",             texte: "J'aime beaucoup les animes, et ils ont inspiré plusieurs de mes projets : le site sur leur popularité, notre challenge façon Sword Art Online, un jeu de combat en Python." },
+    { icone: "torii",   titre: "Culture japonaise", texte: "Les animes m'ont amené plus largement vers la culture japonaise, que j'aime beaucoup." },
+    { icone: "voiture", titre: "Sport automobile",  texte: "Je suis les courses et je m'intéresse de près aux voitures sportives." }
   ],
 
   /* ---------- Contact ----------

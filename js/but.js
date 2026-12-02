@@ -1,6 +1,7 @@
 /* Page but.html : construit le portfolio de compétences à partir de BUT (js/but-data.js) */
 (function () {
-  const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) =>
+  const typo = (s = "") => String(s).replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+  const esc = (s = "") => typo(s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const isTodo = (t) => !t || /^TODO/.test(t.trim());
 

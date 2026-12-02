@@ -3,7 +3,10 @@
    ========================================================================= */
 
 const $ = (sel) => document.querySelector(sel);
-const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) =>
+/* Typographie française : espace insécable avant ? ! : ; » et après «
+   (évite qu'un « ? » se retrouve seul en début de ligne) */
+const typo = (s = "") => String(s).replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+const esc = (s = "") => typo(s).replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* Icônes des passions (SVG simples, trait) */
@@ -13,6 +16,7 @@ const ICONES = {
   manette:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="13.5" r=".8" fill="currentColor"/></svg>',
   anime:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
   photo:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  torii:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5c3 1 15 1 18 0M5 9h14M7 6v15M17 6v15M12 6.5V9"/></svg>',
   voiture:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15l2-5 3-2h7l4 3 2 1v3H3z"/><circle cx="7" cy="16" r="1.8"/><circle cx="17" cy="16" r="1.8"/></svg>'
 };
 
@@ -36,9 +40,9 @@ function chips(list) {
 function renderHero(p) {
   $("#hero-name").textContent = p.nom;
   const tagline = $("#hero-tagline");
-  if (ok(p.tagline)) tagline.textContent = p.tagline; else tagline.hidden = true;
+  if (ok(p.tagline)) tagline.textContent = typo(p.tagline); else tagline.hidden = true;
   const dispo = $("#hero-dispo");
-  if (ok(p.dispo)) dispo.querySelector("span").textContent = p.dispo; else dispo.hidden = true;
+  if (ok(p.dispo)) dispo.querySelector("span").textContent = typo(p.dispo); else dispo.hidden = true;
   const cv = $("#hero-cv");
   if (okUrl(p.cv)) { cv.href = p.cv; cv.hidden = false; }
 }
@@ -82,7 +86,13 @@ function renderProjects(list) {
   // Filtres générés automatiquement à partir des tags, seulement s'il y a assez de projets
   const filters = $("#filters");
   if (list.length < FILTRES_A_PARTIR_DE) { filters.hidden = true; return; }
-  const tags = ["Tous", ...new Set(list.flatMap((p) => p.tags))];
+  // Seulement les technos partagées par au moins 2 projets (5 filtres max, les plus fréquentes)
+  const freq = {};
+  list.forEach((p) => p.tags.forEach((t) => { freq[t] = (freq[t] || 0) + 1; }));
+  const communs = Object.keys(freq).filter((t) => freq[t] >= 2)
+    .sort((a, b) => freq[b] - freq[a]).slice(0, 5);
+  if (!communs.length) { filters.hidden = true; return; }
+  const tags = ["Tous", ...communs];
   filters.innerHTML = tags.map((t, i) =>
     `<button type="button" class="filter${i === 0 ? " is-active" : ""}" data-tag="${esc(t)}" aria-pressed="${i === 0}">${esc(t)}</button>`).join("");
 
@@ -126,7 +136,7 @@ function renderPassions(list) {
 
 function renderContact(c, profil) {
   const texte = $("#contact-text");
-  if (ok(c.texte)) texte.textContent = c.texte; else texte.hidden = true;
+  if (ok(c.texte)) texte.textContent = typo(c.texte); else texte.hidden = true;
 
   const email = okUrl(c.email) && c.email.includes("@") ? c.email : "";
   const mail = $("#contact-email");
