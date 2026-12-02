@@ -16,25 +16,46 @@ const ICONES = {
   voiture:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15l2-5 3-2h7l4 3 2 1v3H3z"/><circle cx="7" cy="16" r="1.8"/><circle cx="17" cy="16" r="1.8"/></svg>'
 };
 
+/* Un texte vide ou qui commence par "TODO" n'est jamais affiché */
+const isTodo = (t) => !t || /^\s*TODO/.test(String(t));
+const ok = (t) => !isTodo(t);
+const okUrl = (u) => !!u && !/TODO/.test(u);
+
+/* Masque une section (et son lien dans la nav) quand elle n'a rien à montrer */
+function hideSection(id) {
+  const sec = document.getElementById(id);
+  if (sec) sec.hidden = true;
+  document.querySelectorAll(`.nav__links a[href="#${id}"]`).forEach((a) => { a.hidden = true; });
+}
+
 function chips(list) {
   return `<div class="chips">${list.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>`;
 }
 
 /* ---------- Rendu des sections ---------- */
 function renderHero(p) {
-  $("#hero-kicker").textContent = p.accroche;
   $("#hero-name").textContent = p.nom;
-  $("#hero-tagline").textContent = p.tagline;
-  $("#hero-cv").href = p.cv;
+  const tagline = $("#hero-tagline");
+  if (ok(p.tagline)) tagline.textContent = p.tagline; else tagline.hidden = true;
+  const dispo = $("#hero-dispo");
+  if (ok(p.dispo)) dispo.querySelector("span").textContent = p.dispo; else dispo.hidden = true;
+  const cv = $("#hero-cv");
+  if (okUrl(p.cv)) { cv.href = p.cv; cv.hidden = false; }
 }
 
 function renderAbout(a) {
-  $("#about-text").innerHTML = a.paragraphes.map((t) => `<p>${esc(t)}</p>`).join("");
-  $("#about-facts").innerHTML = a.faits
+  const paras = a.paragraphes.filter(ok);
+  const faits = a.faits.filter((f) => ok(f.valeur));
+  if (!paras.length && !faits.length) return hideSection("apropos");
+  $("#about-text").innerHTML = paras.map((t) => `<p>${esc(t)}</p>`).join("");
+  $("#about-facts").innerHTML = faits
     .map((f) => `<li><span>${esc(f.label)}</span>${esc(f.valeur)}</li>`).join("");
+  if (!faits.length) $("#about-facts").hidden = true;
 }
 
 function renderSkills(list) {
+  list = list.filter((c) => c.items && c.items.length);
+  if (!list.length) return hideSection("competences");
   $("#skills").innerHTML = list.map((c) => `
     <div class="skill-card reveal">
       <h3>${esc(c.categorie)}</h3>
@@ -42,30 +63,36 @@ function renderSkills(list) {
     </div>`).join("");
 }
 
+const FILTRES_A_PARTIR_DE = 6; // en dessous, les filtres n'aident pas
+
 function renderProjects(list) {
+  list = list.filter((p) => ok(p.titre));
+  if (!list.length) return hideSection("projets");
   $("#projects").innerHTML = list.map((p) => `
     <a class="project-card reveal" href="projet.html?id=${encodeURIComponent(p.id)}" data-tags="${esc(p.tags.join("|"))}">
-      <div class="project-card__img">
-        ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : "&lt;/&gt;"}
-      </div>
+      ${p.image ? `<div class="project-card__img"><img src="${esc(p.image)}" alt="" loading="lazy"></div>` : ""}
       <div class="project-card__body">
         <span class="project-card__ctx">${esc(p.contexte)}</span>
         <h3>${esc(p.titre)}</h3>
-        <p>${esc(p.resume)}</p>
+        ${ok(p.resume) ? `<p>${esc(p.resume)}</p>` : ""}
         ${chips(p.tags)}
       </div>
     </a>`).join("");
 
-  // Filtres générés automatiquement à partir des tags
-  const tags = ["Tous", ...new Set(list.flatMap((p) => p.tags))];
+  // Filtres générés automatiquement à partir des tags, seulement s'il y a assez de projets
   const filters = $("#filters");
+  if (list.length < FILTRES_A_PARTIR_DE) { filters.hidden = true; return; }
+  const tags = ["Tous", ...new Set(list.flatMap((p) => p.tags))];
   filters.innerHTML = tags.map((t, i) =>
-    `<button class="filter${i === 0 ? " is-active" : ""}" data-tag="${esc(t)}" role="tab">${esc(t)}</button>`).join("");
+    `<button type="button" class="filter${i === 0 ? " is-active" : ""}" data-tag="${esc(t)}" aria-pressed="${i === 0}">${esc(t)}</button>`).join("");
 
   filters.addEventListener("click", (e) => {
     const btn = e.target.closest(".filter");
     if (!btn) return;
-    filters.querySelectorAll(".filter").forEach((b) => b.classList.toggle("is-active", b === btn));
+    filters.querySelectorAll(".filter").forEach((b) => {
+      b.classList.toggle("is-active", b === btn);
+      b.setAttribute("aria-pressed", b === btn);
+    });
     const tag = btn.dataset.tag;
     document.querySelectorAll(".project-card").forEach((card) => {
       const show = tag === "Tous" || card.dataset.tags.split("|").includes(tag);
@@ -75,27 +102,42 @@ function renderProjects(list) {
 }
 
 function renderTimeline(list) {
+  list = list.filter((e) => ok(e.titre));
+  if (!list.length) return hideSection("parcours");
   $("#timeline").innerHTML = list.map((e) => `
     <li class="reveal">
-      <span class="timeline__date">${esc(e.periode)}</span>
+      ${ok(e.periode) ? `<span class="timeline__date">${esc(e.periode)}</span>` : ""}
       <h3>${esc(e.titre)}</h3>
-      <span class="timeline__lieu">${esc(e.lieu)}</span>
-      <p>${esc(e.texte)}</p>
+      ${ok(e.lieu) ? `<span class="timeline__lieu">${esc(e.lieu)}</span>` : ""}
+      ${ok(e.texte) ? `<p>${esc(e.texte)}</p>` : ""}
     </li>`).join("");
 }
 
 function renderPassions(list) {
+  list = list.filter((p) => ok(p.titre));
+  if (!list.length) return hideSection("passions");
   $("#passions-list").innerHTML = list.map((p) => `
     <div class="passion reveal">
-      ${ICONES[p.icone] || ICONES.etoile}
+      ${(ICONES[p.icone] || ICONES.etoile).replace("<svg ", '<svg aria-hidden="true" ')}
       <h3>${esc(p.titre)}</h3>
-      <p>${esc(p.texte)}</p>
+      ${ok(p.texte) ? `<p>${esc(p.texte)}</p>` : ""}
     </div>`).join("");
 }
 
-function renderContact(c) {
-  $("#contact-text").textContent = c.texte;
-  $("#contact-links").innerHTML = c.liens.map((l, i) => `
+function renderContact(c, profil) {
+  const texte = $("#contact-text");
+  if (ok(c.texte)) texte.textContent = c.texte; else texte.hidden = true;
+
+  const email = okUrl(c.email) && c.email.includes("@") ? c.email : "";
+  const mail = $("#contact-email");
+  if (email) { mail.href = `mailto:${email}`; mail.textContent = email; } else mail.hidden = true;
+
+  const liens = [];
+  if (email) liens.push({ label: "M'écrire", url: `mailto:${email}` });
+  if (okUrl(profil.cv)) liens.push({ label: "Télécharger mon CV", url: profil.cv });
+  c.liens.filter((l) => okUrl(l.url)).forEach((l) => liens.push(l));
+
+  $("#contact-links").innerHTML = liens.map((l, i) => `
     <a class="btn ${i === 0 ? "btn--primary" : "btn--ghost"}" href="${esc(l.url)}"
        ${l.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${esc(l.label)}</a>`).join("");
 }
@@ -106,12 +148,21 @@ function setupNav() {
 
   window.addEventListener("scroll", () => nav.classList.toggle("is-scrolled", window.scrollY > 20), { passive: true });
 
-  toggle.addEventListener("click", () => {
-    const open = links.classList.toggle("is-open");
+  // Menu mobile : fermé = hors écran ET inaccessible au clavier (inert)
+  const mobile = window.matchMedia("(max-width: 820px)");
+  function setOpen(open) {
+    links.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", open);
-  });
-  links.addEventListener("click", (e) => {
-    if (e.target.tagName === "A") { links.classList.remove("is-open"); toggle.setAttribute("aria-expanded", false); }
+    toggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+    links.inert = mobile.matches && !open;
+  }
+  setOpen(false);
+  mobile.addEventListener("change", () => setOpen(false));
+
+  toggle.addEventListener("click", () => setOpen(!links.classList.contains("is-open")));
+  links.addEventListener("click", (e) => { if (e.target.tagName === "A") setOpen(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && links.classList.contains("is-open")) { setOpen(false); toggle.focus(); }
   });
 
   // Lien actif selon la section visible
@@ -145,7 +196,7 @@ renderSkills(PORTFOLIO.competences);
 renderProjects(PORTFOLIO.projets);
 renderTimeline(PORTFOLIO.parcours);
 renderPassions(PORTFOLIO.passions);
-renderContact(PORTFOLIO.contact);
+renderContact(PORTFOLIO.contact, PORTFOLIO.profil);
 setupNav();
 setupReveal();
 $("#year").textContent = new Date().getFullYear();
